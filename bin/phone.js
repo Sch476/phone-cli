@@ -234,9 +234,6 @@ function parseExpectedSha256(checksumsText, archiveName) {
 
 function extractArchive(archivePath, destDir, ext) {
   if (ext === "tar.gz") {
-    // --no-same-owner: GNU tar run as root defaults to restoring the
-    // archive's uid/gid, which fails in containers and user namespaces
-    // where that uid is not mapped (for example GitHub Codespaces).
     const res = spawnSync("tar", ["--no-same-owner", "-xzf", archivePath, "-C", destDir], {
       stdio: "pipe",
       encoding: "utf8",
