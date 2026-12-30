@@ -96,7 +96,10 @@ EXPECTED=$(awk -v f="$ARCHIVE" '$2 == f || $2 == ("*" f) { print tolower($1); ex
 ACTUAL=$(sha256_file "$TMPDIR/$ARCHIVE" | tr '[:upper:]' '[:lower:]')
 [ "$ACTUAL" = "$EXPECTED" ] || die "SHA-256 mismatch for $ARCHIVE (expected $EXPECTED, got $ACTUAL)"
 
-tar -xzf "$TMPDIR/$ARCHIVE" -C "$TMPDIR"
+# --no-same-owner: GNU tar run as root defaults to restoring the
+# archive's uid/gid, which fails in containers and user namespaces
+# where that uid is not mapped (for example GitHub Codespaces).
+tar --no-same-owner -xzf "$TMPDIR/$ARCHIVE" -C "$TMPDIR"
 [ -f "$TMPDIR/phone" ] && [ ! -L "$TMPDIR/phone" ] || die "archive did not contain phone binary"
 
 mkdir -p "$INSTALL_DIR"
